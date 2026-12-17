@@ -255,6 +255,17 @@ label{display:grid;gap:6px;font-size:14px;color:var(--gray)}
 .sy ol{margin:8px 0 12px;padding-left:20px;color:var(--gray);font-size:15px}
 .sy ol li{margin-bottom:6px}
 .sy a{color:var(--beige-ink)}
+.wiz{display:grid;gap:14px;border-top:1px solid var(--line);padding-top:18px;margin-top:8px}
+.wz-h{font:600 17px "Inter Tight",sans-serif;color:var(--ink)}
+.wz{display:grid;grid-template-columns:34px minmax(0,1fr);gap:12px;align-items:start}
+.wz>b{width:30px;height:30px;border-radius:50%;background:var(--beige);color:var(--beige-ink);display:grid;place-items:center;font:600 15px "Inter Tight",sans-serif}
+.wz>div{display:grid;gap:8px;justify-items:start}
+.wz span{font-weight:500;color:var(--ink);padding-top:3px}
+.wz small{color:var(--gray);font-size:14px;line-height:1.45}
+.wz q{color:var(--ink);quotes:"„" "“"}
+.wz .btn,.sy .btn{display:inline-flex;align-items:center;text-decoration:none}
+.pr{display:flex;gap:8px;width:100%}
+.pr .f{flex:1}
 .ob .link{color:var(--beige-ink);font-weight:500;padding:10px 0;align-self:flex-start;text-decoration:underline;text-decoration-color:var(--beige2);text-underline-offset:4px}
 .toast{position:fixed;left:16px;right:16px;margin:0 auto;width:fit-content;top:max(16px,env(safe-area-inset-top));transform:translateY(-160%);visibility:hidden;background:var(--ink);color:#fff;border-radius:16px;padding:10px 10px 10px 18px;display:flex;gap:14px;align-items:center;transition:transform .25s,visibility .25s;max-width:520px;z-index:30;font-size:15px}
 .toast.on{transform:none;visibility:visible}
@@ -392,29 +403,27 @@ label{display:grid;gap:6px;font-size:14px;color:var(--gray)}
         <div id="sy-on" hidden>
           <div class="stat" id="sy-stat"><i></i><span id="sy-txt"></span></div>
           <div class="acts2" style="margin-top:12px">
-            <button type="button" class="btn p" id="sy-link">Link für anderes Gerät kopieren</button>
+            <button type="button" class="btn p" id="sy-link">Code für anderes Gerät kopieren</button>
             <button type="button" class="btn" id="sy-now">Jetzt abgleichen</button>
             <button type="button" class="btn d" id="sy-off">Trennen</button>
           </div>
           <input class="f" id="sy-out" readonly hidden style="margin-top:10px" aria-label="Verbindungslink">
-          <p style="font-size:14px;margin-top:10px">Öffne den Link auf deinem anderen Gerät – oder füge ihn dort hier in den Einstellungen ein. Teile ihn mit niemandem sonst.</p>
+          <p style="font-size:14px;margin-top:10px">Schick dir den Code auf dein anderes Gerät (z. B. per AirDrop oder Notizen) und füge ihn dort in Day ein. Er wirkt wie ein Passwort – teile ihn mit niemandem sonst.</p>
         </div>
         <div id="sy-offbox" class="sy">
-          <label>Verbindungslink von deinem anderen Gerät<input class="f" id="sy-code" placeholder="Link oder Code einfügen" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+          <div class="wz-h">Schon auf einem anderen Gerät eingerichtet?</div>
+          <div class="pr"><input class="f" id="sy-code" placeholder="Verbindungscode einfügen" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Verbindungscode"><button type="button" class="btn" id="sy-cpaste">Einfügen</button></div>
           <button type="button" class="btn p" id="sy-join" style="justify-self:start">Verbinden</button>
-          <details id="sy-first">
-            <summary>Zum ersten Mal einrichten</summary>
-            <ol>
-              <li>Lege auf GitHub ein <b>privates</b> Repository an, z. B. „day-daten“: <a href="https://github.com/new?name=day-daten&visibility=private" target="_blank" rel="noopener">github.com/new</a></li>
-              <li>Erstelle einen Zugangsschlüssel: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Fine-grained token</a> → nur dieses Repository auswählen → bei „Contents“ <b>Read and write</b> → Generieren und kopieren.</li>
-              <li>Trag beides hier ein:</li>
-            </ol>
-            <div class="sy">
-              <label>Repository<input class="f" id="sy-repo" placeholder="benutzername/day-daten" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-              <label>Zugangsschlüssel<input class="f" id="sy-token" type="password" placeholder="github_pat_…" autocomplete="off"></label>
-              <button type="button" class="btn p" id="sy-setup" style="justify-self:start">Verbinden</button>
-            </div>
-          </details>
+          <div class="wiz" id="sy-first">
+            <div class="wz-h">Zum ersten Mal einrichten</div>
+            <div class="wz"><b>1</b><div><span>Privaten Speicher anlegen</span><small>Öffnet GitHub mit allem vorausgefüllt. Tippe dort unten auf <q>Create repository</q> und komm zurück.</small>
+              <a class="btn p" id="wz1" href="https://github.com/new?name=day-daten&amp;visibility=private&amp;description=Termine%20f%C3%BCr%20Day" target="_blank" rel="noopener">Speicher anlegen</a></div></div>
+            <div class="wz"><b>2</b><div><span>Schlüssel erstellen</span><small>Bei <q>Repository access</q> wählst du <q>Only select repositories</q> → <q>day-daten</q>. Dann ganz unten <q>Generate token</q> und den Schlüssel kopieren.</small>
+              <a class="btn p" id="wz2" href="https://github.com/settings/personal-access-tokens/new?name=Day&amp;description=Abgleich%20deiner%20Termine%20zwischen%20Ger%C3%A4ten&amp;expires_in=none&amp;contents=write" target="_blank" rel="noopener">Schlüssel erstellen</a></div></div>
+            <div class="wz"><b>3</b><div><span>Schlüssel einfügen</span><small>Day findet deinen Speicher dann von selbst.</small>
+              <div class="pr"><input class="f" id="sy-token" type="password" placeholder="github_pat_…" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Zugangsschlüssel"><button type="button" class="btn" id="sy-paste">Einfügen</button></div>
+              <button type="button" class="btn p" id="sy-setup">Verbinden</button></div></div>
+          </div>
         </div>
       </div>
     </section>
@@ -890,12 +899,28 @@ async function connect(repo,token,quiet){
 function parseCode(v){const m=String(v).match(/DAY1\.([\w-]+)/);if(!m)return null;try{const o=JSON.parse(ub64u(m[1]));return o.r&&o.t?o:null}catch(e){return null}}
 function readHash(){const c=parseCode(location.hash);if(!c)return false;history.replaceState(null,'',location.pathname+location.search);
   connect(c.r,c.t).then(ok=>{if(ok&&!prof.done)setTimeout(()=>{if(!prof.done)openOb(false)},1500)});return true}
-$('sy-join').addEventListener('click',()=>{const c=parseCode($('sy-code').value);if(!c){toast('Das ist kein gültiger Day-Link.');return}connect(c.r,c.t).then(ok=>ok&&($('sy-code').value=''))});
-$('sy-setup').addEventListener('click',()=>connect($('sy-repo').value,$('sy-token').value).then(ok=>ok&&($('sy-token').value='')));
+$('sy-join').addEventListener('click',()=>{const c=parseCode($('sy-code').value);if(!c){toast('Das ist kein gültiger Day-Code.');return}connect(c.r,c.t).then(ok=>ok&&($('sy-code').value=''))});
+async function findRepo(token){
+  const r=await fetch('https://api.github.com/user/repos?per_page=100&sort=updated',{cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'}});
+  if(r.status===401)throw 'auth';if(!r.ok)throw 'net';
+  const list=(await r.json()).filter(x=>x.private&&(!x.permissions||x.permissions.push));
+  return(list.find(x=>x.name==='day-daten')||list[0]||{}).full_name||null;
+}
+$('sy-setup').addEventListener('click',async()=>{const t=$('sy-token').value.trim();
+  if(!t){toast('Füge zuerst den Schlüssel aus Schritt 2 ein.');return}
+  $('sy-setup').disabled=true;$('sy-setup').textContent='Verbinde …';
+  try{const repo=await findRepo(t);
+    if(!repo)toast('Kein privater Speicher gefunden. Hast du in Schritt 2 „day-daten“ ausgewählt?');
+    else if(await connect(repo,t))$('sy-token').value='';
+  }catch(e){toast(e==='auth'?'Der Schlüssel stimmt nicht – kopier ihn nochmal komplett.':'Keine Verbindung zu GitHub.')}
+  $('sy-setup').disabled=false;$('sy-setup').textContent='Verbinden'});
+async function pasteInto(id){try{const t=await navigator.clipboard.readText();if(t){$(id).value=t.trim();return}}catch(e){}$(id).focus();toast('Halte das Feld gedrückt und wähle „Einfügen“.')}
+$('sy-paste').addEventListener('click',()=>pasteInto('sy-token'));
+$('sy-cpaste').addEventListener('click',()=>pasteInto('sy-code'));
 $('sy-now').addEventListener('click',()=>sync());
 $('sy-off').addEventListener('click',()=>{syc=null;try{localStorage.removeItem('day.sync')}catch(e){}syncUI();toast('Getrennt. Deine Termine bleiben auf diesem Gerät.')});
-$('sy-link').addEventListener('click',async()=>{const link=location.origin+location.pathname+'#'+'DAY1.'+b64u(JSON.stringify({r:syc.repo,t:syc.token}));
-  try{await navigator.clipboard.writeText(link);toast('Link kopiert – öffne ihn auf deinem anderen Gerät.')}catch(e){const o=$('sy-out');o.hidden=false;o.value=link;o.focus();o.select();toast('Link markiert – jetzt kopieren.')}});
+$('sy-link').addEventListener('click',async()=>{const code='DAY1.'+b64u(JSON.stringify({r:syc.repo,t:syc.token}));
+  try{await navigator.clipboard.writeText(code);toast('Code kopiert – füge ihn auf deinem anderen Gerät ein.')}catch(e){const o=$('sy-out');o.hidden=false;o.value=code;o.focus();o.select();toast('Code markiert – jetzt kopieren.')}});
 $('brand').addEventListener('click',()=>{if(syc){openOb(true);setTimeout(()=>$('o-sync').scrollIntoView({block:'start'}),50)}});
 $('o-have').addEventListener('click',()=>{openOb(true);setTimeout(()=>{$('o-sync').scrollIntoView({block:'start'});$('sy-code').focus()},50)});
 addEventListener('online',()=>sync());
