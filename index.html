@@ -23,6 +23,11 @@
 --shadow:0 10px 34px rgba(60,45,20,.10),0 1px 3px rgba(60,45,20,.06)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
+html{scrollbar-width:none;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+html::-webkit-scrollbar,body::-webkit-scrollbar,*::-webkit-scrollbar{display:none;width:0;height:0}
+body{overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,select,textarea{-webkit-user-select:text;user-select:text}
+button{touch-action:manipulation}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,-apple-system,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 button,input,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0}
@@ -50,12 +55,16 @@ h1{font:700 clamp(34px,5vw,48px)/1.05 "Inter Tight",Inter,sans-serif;letter-spac
 .seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(60,45,20,.12)}
 .pill{height:46px;padding:0 16px;border-radius:14px;background:var(--beige);color:var(--beige-ink);font-weight:500;font-size:15px;display:inline-flex;align-items:center;gap:8px}
 .pill:hover,.seg button:hover:not([aria-pressed=true]){background:var(--beige2)}
-.search{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:14px;padding:0 14px;height:46px;width:200px;color:var(--gray)}
+.search{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:14px;padding:0 10px 0 14px;height:46px;flex:1 1 100%;color:var(--gray)}
 .search input{border:0;background:none;outline:none;font-size:16px;width:100%;color:var(--ink)}
-@media(max-width:640px){.tools{width:100%}.seg{flex:1}.seg button{flex:1}.search{flex:1 1 100%;width:auto}}
+@media(max-width:640px){.tools{width:100%}.seg{flex:1}.seg button{flex:1}}
+@media(min-width:641px){.tools{max-width:520px}}
 
-.view{touch-action:pan-y}
-.slide-l{animation:sl .22s ease}.slide-r{animation:sr .22s ease}
+.view,.week,.dgrid,.mgrid,.ygrid{touch-action:pan-y}
+.sw{will-change:transform,opacity}
+input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none;display:none}
+.searching .week,.searching .ringbox{display:none}
+.searching .dgrid{grid-template-columns:minmax(0,1fr)}
 @keyframes sl{from{opacity:.2;transform:translateX(28px)}to{opacity:1;transform:none}}
 @keyframes sr{from{opacity:.2;transform:translateX(-28px)}to{opacity:1;transform:none}}
 
@@ -252,7 +261,8 @@ label{display:grid;gap:6px;font-size:14px;color:var(--gray)}
 <div class="wrap">
   <div class="top">
     <div class="brand"><svg><use href="#logo"/></svg>Day</div>
-    <button class="ib" id="settings" aria-label="Einstellungen"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
+    <span style="display:flex;gap:8px"><button class="ib" id="sbtn" aria-label="Suchen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+    <button class="ib" id="settings" aria-label="Einstellungen"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></span>
   </div>
   <header>
     <div>
@@ -267,9 +277,10 @@ label{display:grid;gap:6px;font-size:14px;color:var(--gray)}
         <button data-v="year" aria-pressed="false">Jahr</button>
       </div>
       <button class="pill" id="today">Heute</button>
-      <label class="search" for="q" aria-label="Termine suchen">
+      <label class="search" id="sbox" for="q" aria-label="Termine suchen" hidden>
         <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-        <input id="q" type="search" placeholder="Suchen" autocomplete="off">
+        <input id="q" type="search" placeholder="Termine suchen" autocomplete="off" enterkeyhint="search">
+        <button type="button" id="sclose" style="color:var(--gray);font-size:15px;padding:8px 2px">Fertig</button>
       </label>
     </div>
   </header>
@@ -295,7 +306,6 @@ label{display:grid;gap:6px;font-size:14px;color:var(--gray)}
       <div class="ylegend"><span><i style="background:var(--beige)"></i>1 Termin</span><span><i style="background:var(--beige2)"></i>2–3</span><span><i style="background:var(--beige3)"></i>4 und mehr</span><span><i style="box-shadow:inset 0 0 0 1.5px var(--gold)"></i>Geburtstag oder Jahrestag</span><span style="color:var(--gold);font-weight:700">17</span> Feiertag</div>
     </section>
   </div>
-  <p class="note">Deine Termine bleiben nur auf diesem Gerät. Wische nach links oder rechts zum Blättern.</p>
 </div>
 
 <!-- Eingabe -->
@@ -600,6 +610,7 @@ function render(){
   renderHeader();
   for(const v of['day','month','year'])$('v-'+v).hidden=v!==view;
   const q=$('q').value.trim().toLowerCase();
+  $('v-day').classList.toggle('searching',!!q);
   if(view==='day'){renderWeek();renderRing();q?renderSearch(q):renderList()}
   else if(view==='month')renderMonth();else renderYear();
   justAdded=null;
@@ -607,13 +618,31 @@ function render(){
 function setView(v){view=v;ls.set(LV,v);
   if(v==='month'){const d=fromKey(sel);mCur=new Date(d.getFullYear(),d.getMonth(),1)}
   if(v==='year')yCur=fromKey(sel).getFullYear();render()}
-function anim(dir){const el=$('v-'+view);el.classList.remove('slide-l','slide-r');void el.offsetWidth;el.classList.add(dir>0?'slide-l':'slide-r')}
-function step(dir){
-  if(view==='day')sel=key(addDays(fromKey(sel),dir));
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const EASE='cubic-bezier(.22,.9,.24,1)';
+const panel=w=>w==='week'?$('week'):view==='day'?document.querySelector('.dgrid'):view==='month'?$('mgrid'):$('ygrid');
+function move(dir,unit){
+  if(unit==='week')sel=key(addDays(fromKey(sel),7*dir));
+  else if(view==='day')sel=key(addDays(fromKey(sel),dir));
   else if(view==='month')mCur=new Date(mCur.getFullYear(),mCur.getMonth()+dir,1);
   else yCur+=dir;
-  render();anim(dir);
 }
+let busy=false;
+// Inhalt gleitet hinaus, neuer Inhalt gleitet von der anderen Seite herein
+function slide(dir,unit,fromX=0){
+  const el=panel(unit);if(!el||RM.matches){move(dir,unit);render();return}
+  if(busy){move(dir,unit);render();return}busy=true;
+  const w=el.offsetWidth||window.innerWidth,out=-dir*w*.42;
+  el.classList.add('sw');el.style.transition=`transform .17s cubic-bezier(.4,0,.9,.6),opacity .17s`;
+  el.style.transform=`translate3d(${out}px,0,0)`;el.style.opacity='0';
+  setTimeout(()=>{
+    move(dir,unit);render();const n=panel(unit);
+    n.classList.add('sw');n.style.transition='none';n.style.transform=`translate3d(${dir*w*.3}px,0,0)`;n.style.opacity='0';void n.offsetWidth;
+    n.style.transition=`transform .34s ${EASE},opacity .26s ease-out`;n.style.transform='translate3d(0,0,0)';n.style.opacity='1';
+    setTimeout(()=>{n.classList.remove('sw');n.style.transition=n.style.transform=n.style.opacity='';busy=false},360);
+  },170);
+}
+function step(dir){slide(dir)}
 function goDay(k){sel=k;$('q').value='';setView('day')}
 
 // ---------- Eingabeleiste ----------
@@ -742,7 +771,7 @@ $('settings').addEventListener('click',()=>openOb(true));
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)setView(b.dataset.v)});
 $('today').addEventListener('click',()=>{sel=todayK();const n=new Date();mCur=new Date(n.getFullYear(),n.getMonth(),1);yCur=n.getFullYear();$('q').value='';render()});
 $('week').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.w){const d=+b.dataset.w;sel=key(addDays(fromKey(sel),d));render();anim(d)}else{sel=b.dataset.k;$('q').value='';render()}});
+  if(b.dataset.w){slide(+b.dataset.w>0?1:-1,'week')}else{sel=b.dataset.k;$('q').value='';render()}});
 $('list').addEventListener('click',e=>{const ev=e.target.closest('.ev'),g=e.target.closest('.gap'),sp=e.target.closest('[data-sp]');
   if(ev){const x=events.find(z=>z.id===ev.dataset.id);if(x&&$('q').value)sel=x.d;openEdit(ev.dataset.id)}
   else if(g)openEdit(null,{s:+g.dataset.s,m:+g.dataset.m});
@@ -755,10 +784,32 @@ $('mp').addEventListener('click',()=>step(-1));$('mn').addEventListener('click',
 $('yp').addEventListener('click',()=>step(-1));$('yn').addEventListener('click',()=>step(1));
 $('q').addEventListener('input',()=>{if(view!=='day')view='day';render()});
 
-let sx=null,sy=0,st=0;
-$('views').addEventListener('touchstart',e=>{if(e.touches.length!==1||e.target.closest('input,select,textarea')){sx=null;return}sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now()},{passive:true});
-$('views').addEventListener('touchend',e=>{if(sx==null)return;const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;sx=null;
-  if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy)*1.4&&Date.now()-st<800)step(dx<0?1:-1)},{passive:true});
+let tg=null;
+$('views').addEventListener('touchstart',e=>{
+  if(busy||e.touches.length!==1||e.target.closest('input,select,textarea')){tg=null;return}
+  const t=e.touches[0],unit=e.target.closest('#week')?'week':null;
+  tg={x:t.clientX,y:t.clientY,t:performance.now(),dx:0,mode:null,unit,el:panel(unit),raf:0,lx:t.clientX,lt:performance.now(),v:0};
+},{passive:true});
+$('views').addEventListener('touchmove',e=>{
+  if(!tg)return;const t=e.touches[0],dx=t.clientX-tg.x,dy=t.clientY-tg.y;
+  if(!tg.mode){if(Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)*1.15)tg.mode='h';else if(Math.abs(dy)>8){tg=null;return}else return}
+  const now=performance.now();tg.v=(t.clientX-tg.lx)/Math.max(1,now-tg.lt);tg.lx=t.clientX;tg.lt=now;tg.dx=dx;
+  if(RM.matches||!tg.el)return;
+  if(!tg.raf)tg.raf=requestAnimationFrame(()=>{if(!tg)return;tg.raf=0;const w=tg.el.offsetWidth||innerWidth,d=tg.dx*.92;
+    tg.el.classList.add('sw');tg.el.style.transition='none';tg.el.style.transform=`translate3d(${d}px,0,0)`;tg.el.style.opacity=String(1-Math.min(Math.abs(d)/w,1)*.5)});
+},{passive:true});
+function endDrag(cancel){
+  if(!tg)return;const g=tg;tg=null;if(g.raf)cancelAnimationFrame(g.raf);if(g.mode!=='h')return;
+  const w=g.el?.offsetWidth||innerWidth,go=!cancel&&(Math.abs(g.dx)>w*.2||(Math.abs(g.v)>.35&&Math.abs(g.dx)>24));
+  if(go){slide(g.dx<0?1:-1,g.unit)}
+  else if(g.el){g.el.style.transition=`transform .32s ${EASE},opacity .32s`;g.el.style.transform='translate3d(0,0,0)';g.el.style.opacity='1';
+    setTimeout(()=>{g.el.classList.remove('sw');g.el.style.transition=g.el.style.transform=g.el.style.opacity=''},340)}
+}
+$('views').addEventListener('touchend',()=>endDrag(false),{passive:true});
+$('views').addEventListener('touchcancel',()=>endDrag(true),{passive:true});
+// Suche
+$('sbtn').addEventListener('click',()=>{const o=$('sbox').hidden;$('sbox').hidden=!o;if(o){if(view!=='day')setView('day');$('q').focus()}else{$('q').value='';render()}});
+$('sclose').addEventListener('click',()=>{$('q').value='';$('sbox').hidden=true;render()});
 
 document.addEventListener('keydown',e=>{if(e.target.matches('input,select,textarea')||$('dlg').open||!$('ob').hidden)return;
   if(e.key==='ArrowLeft')step(-1);else if(e.key==='ArrowRight')step(1);
