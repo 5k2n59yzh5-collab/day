@@ -37,7 +37,7 @@ button{cursor:pointer;border:0;background:none;padding:0}
 
 /* Marke */
 .top{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
-.brand{display:flex;align-items:center;gap:9px;font:700 22px/1 "Inter Tight",sans-serif;letter-spacing:-.02em}
+.brand{display:flex;align-items:center;gap:9px;color:var(--ink);font:700 22px/1 "Inter Tight",sans-serif;letter-spacing:-.02em}
 .brand svg{width:30px;height:30px}
 .ib{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;color:var(--beige-ink);background:var(--beige)}
 .ib:hover{background:var(--beige2)}
@@ -241,6 +241,21 @@ label{display:grid;gap:6px;font-size:14px;color:var(--gray)}
 .ideas button{height:36px;padding:0 13px;border-radius:999px;background:var(--beige);color:var(--beige-ink);font-size:14px}
 .hcount{font-size:14px;color:var(--gold)}
 
+.brand .sd{width:8px;height:8px;border-radius:50%;background:var(--beige3);margin-left:2px;transition:background .3s}
+.brand .sd.busy{animation:blink 1s ease-in-out infinite}.brand .sd.err{background:#d98b7a}
+@keyframes blink{50%{opacity:.25}}
+.sy{display:grid;gap:12px}
+.sy .stat{display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:16px;background:var(--beige);color:var(--beige-ink);font-size:15px}
+.sy .stat.err{background:#fbeeea;color:#9a4a3a}
+.sy .stat i{width:9px;height:9px;border-radius:50%;background:currentColor;flex:none}
+.sy .acts2{display:flex;flex-wrap:wrap;gap:8px}
+.sy details{border-top:1px solid var(--line);padding-top:12px}
+.sy summary{cursor:pointer;color:var(--beige-ink);font-weight:500;padding:6px 0;list-style:none}
+.sy summary::-webkit-details-marker{display:none}
+.sy ol{margin:8px 0 12px;padding-left:20px;color:var(--gray);font-size:15px}
+.sy ol li{margin-bottom:6px}
+.sy a{color:var(--beige-ink)}
+.ob .link{color:var(--beige-ink);font-weight:500;padding:10px 0;align-self:flex-start;text-decoration:underline;text-decoration-color:var(--beige2);text-underline-offset:4px}
 .toast{position:fixed;left:16px;right:16px;margin:0 auto;width:fit-content;top:max(16px,env(safe-area-inset-top));transform:translateY(-160%);visibility:hidden;background:var(--ink);color:#fff;border-radius:16px;padding:10px 10px 10px 18px;display:flex;gap:14px;align-items:center;transition:transform .25s,visibility .25s;max-width:520px;z-index:30;font-size:15px}
 .toast.on{transform:none;visibility:visible}
 .toast button{color:var(--beige2);font-weight:600;height:40px;padding:0 10px}
@@ -260,7 +275,7 @@ label{display:grid;gap:6px;font-size:14px;color:var(--gray)}
 
 <div class="wrap">
   <div class="top">
-    <div class="brand"><svg><use href="#logo"/></svg>Day</div>
+    <button class="brand" id="brand" aria-label="Day – Synchronisierung"><svg><use href="#logo"/></svg>Day<i class="sd" id="sdot" hidden></i></button>
     <span style="display:flex;gap:8px"><button class="ib" id="sbtn" aria-label="Suchen"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
     <button class="ib" id="settings" aria-label="Einstellungen"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></span>
   </div>
@@ -347,6 +362,7 @@ label{display:grid;gap:6px;font-size:14px;color:var(--gray)}
       <svg class="logo"><use href="#logo"/></svg>
       <h2>Willkommen bei Day</h2>
       <p>Ein ruhiger Kalender für deinen Alltag. Lass uns kurz einrichten, was dir wichtig ist – dauert keine Minute.</p>
+      <button type="button" class="link" id="o-have">Ich nutze Day schon auf einem anderen Gerät</button>
     </section>
     <section class="st" data-s="1">
       <h2>Wer bist du?</h2>
@@ -368,6 +384,39 @@ label{display:grid;gap:6px;font-size:14px;color:var(--gray)}
       <label id="o-bl-l">Bundesland<select class="f" id="o-bl"></select></label>
       <span class="hcount" id="o-hc"></span>
       <label class="chk"><input type="checkbox" id="o-extra" checked> Auch besondere Tage zeigen (Muttertag, Valentinstag, Silvester …)</label>
+    </section>
+    <section class="st" data-s="4" id="o-sync">
+      <h2>Auf allen Geräten</h2>
+      <p>Verbinde Day mit einem privaten GitHub-Repository. Dann siehst du auf Handy und Laptop dieselben Termine – Änderungen gleichen sich automatisch ab.</p>
+      <div class="sy">
+        <div id="sy-on" hidden>
+          <div class="stat" id="sy-stat"><i></i><span id="sy-txt"></span></div>
+          <div class="acts2" style="margin-top:12px">
+            <button type="button" class="btn p" id="sy-link">Link für anderes Gerät kopieren</button>
+            <button type="button" class="btn" id="sy-now">Jetzt abgleichen</button>
+            <button type="button" class="btn d" id="sy-off">Trennen</button>
+          </div>
+          <input class="f" id="sy-out" readonly hidden style="margin-top:10px" aria-label="Verbindungslink">
+          <p style="font-size:14px;margin-top:10px">Öffne den Link auf deinem anderen Gerät – oder füge ihn dort hier in den Einstellungen ein. Teile ihn mit niemandem sonst.</p>
+        </div>
+        <div id="sy-offbox" class="sy">
+          <label>Verbindungslink von deinem anderen Gerät<input class="f" id="sy-code" placeholder="Link oder Code einfügen" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+          <button type="button" class="btn p" id="sy-join" style="justify-self:start">Verbinden</button>
+          <details id="sy-first">
+            <summary>Zum ersten Mal einrichten</summary>
+            <ol>
+              <li>Lege auf GitHub ein <b>privates</b> Repository an, z. B. „day-daten“: <a href="https://github.com/new?name=day-daten&visibility=private" target="_blank" rel="noopener">github.com/new</a></li>
+              <li>Erstelle einen Zugangsschlüssel: <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">Fine-grained token</a> → nur dieses Repository auswählen → bei „Contents“ <b>Read and write</b> → Generieren und kopieren.</li>
+              <li>Trag beides hier ein:</li>
+            </ol>
+            <div class="sy">
+              <label>Repository<input class="f" id="sy-repo" placeholder="benutzername/day-daten" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+              <label>Zugangsschlüssel<input class="f" id="sy-token" type="password" placeholder="github_pat_…" autocomplete="off"></label>
+              <button type="button" class="btn p" id="sy-setup" style="justify-self:start">Verbinden</button>
+            </div>
+          </details>
+        </div>
+      </div>
     </section>
     <div class="foot">
       <div class="dots" id="o-dots"></div>
@@ -410,7 +459,10 @@ let view=ls.get(LV,'day');if(!['day','month','year'].includes(view))view='day';
 let prof=Object.assign({name:'',bday:'',sp:[],land:'DE',bl:'',extra:true,done:false},ls.get(LP,{}));
 let sel=todayK(),editing=null,draftCat=null,lastDel=null,toastT,catOver=null,justAdded=null;
 let mCur=new Date(),yCur=mCur.getFullYear();mCur=new Date(yCur,mCur.getMonth(),1);
-const save=()=>ls.set(LS,events);
+let dels=ls.get('day.dels',[]);if(!Array.isArray(dels))dels=[];
+const save=()=>{ls.set(LS,events);ls.set('day.dels',dels);queueSync()};
+const touch=e=>(e.u=Date.now(),e);
+const tomb=id=>{dels=dels.filter(d=>d.id!==id);dels.push({id,u:Date.now()})};
 const newId=()=>'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const dayEvents=k=>events.filter(e=>e.d===k).sort((a,b)=>(a.s??-1)-(b.s??-1));
 
@@ -472,7 +524,7 @@ function parse(txt){
   if((m=s.match(/#(\p{L}+)/u))){const k=Object.keys(CATS).find(c=>c.startsWith(m[1].slice(0,3)));if(k)cat=k;cut(m[0])}
   if((m=s.match(/\b(\d{1,2})\.(\d{1,2})\.(\d{2,4})?/))){let y=m[3]?+m[3]:base.getFullYear();if(y<100)y+=2000;let d=new Date(y,+m[2]-1,+m[1]);if(!m[3]&&d<base)d=new Date(y+1,+m[2]-1,+m[1]);date=d;cut(new RegExp('(am\\s*)?'+m[0].replace(/\./g,'\\.')))}
   if(!date&&(m=s.match(/\b(?:am\s+)?(\d{1,2})\.?\s+(januar|februar|märz|maerz|april|mai|juni|juli|august|september|oktober|november|dezember)\b/))){const mo=['januar','februar','m','april','mai','juni','juli','august','september','oktober','november','dezember'].findIndex(x=>m[2].startsWith(x));let d=new Date(base.getFullYear(),mo,+m[1]);if(d<base)d.setFullYear(d.getFullYear()+1);date=d;cut(m[0])}
-  if((m=s.match(/\bübermorgen\b|\bueber?morgen\b/))){date=addDays(base,2);cut(m[0])}
+  if((m=s.match(/(?<=\s)(übermorgen|uebermorgen)(?=\s)/))){date=addDays(base,2);cut(m[0])}
   else if((m=s.match(/\bmorgen\b/))){date=addDays(base,1);cut(m[0])}
   else if((m=s.match(/\bheute\b/))){date=base;cut(m[0])}
   if((m=s.match(/\bin\s+(\d+)\s+tag(en)?\b/))){date=addDays(base,+m[1]);cut(m[0])}
@@ -679,7 +731,7 @@ $('card').addEventListener('click',e=>{const c=e.target.closest('[data-c]');
   if(e.target.closest('#moreopt')){const v=$('quick').value.trim();if(!v)return;const p=parse(v);if(catOver)p.c=catOver;openEdit(null,p);}});
 function addFromQuick(){const v=$('quick').value.trim();if(!v)return;
   const p=parse(v);if(catOver)p.c=catOver;if(!p.t)p.t='Termin';const ev={id:newId(),...p,at:Date.now()};
-  events.push(ev);save();$('quick').value='';catOver=null;justAdded=ev.id;$('quick').blur();
+  touch(ev);events.push(ev);save();$('quick').value='';catOver=null;justAdded=ev.id;$('quick').blur();
   sel=ev.d;if(view==='month')mCur=new Date(fromKey(ev.d).getFullYear(),fromKey(ev.d).getMonth(),1);else if(view==='year')yCur=fromKey(ev.d).getFullYear();
   render();updatePreview();toast(`„${ev.t}“ · ${dayLabel(ev.d)}${ev.s!=null?' '+hm(ev.s):''}`,true,ev)}
 $('addf').addEventListener('submit',e=>{e.preventDefault();stopRec();addFromQuick()});
@@ -718,11 +770,11 @@ $('e-x').addEventListener('click',()=>$('dlg').close());
 $('edf').addEventListener('submit',ev=>{ev.preventDefault();const t=$('e-t').value.trim(),d=$('e-d').value;if(!t||!d)return;
   const a=$('e-a').checked,[hh,mm]=($('e-s').value||'09:00').split(':').map(Number);
   const upd={...editing,t,d,s:a?null:hh*60+mm,m:a?0:+$('e-m').value,c:draftCat||'sonst'};
-  if(!upd.id){upd.id=newId();upd.at=Date.now();events.push(upd);$('quick').value='';catOver=null;justAdded=upd.id}else events=events.map(x=>x.id===upd.id?upd:x);
+  touch(upd);if(!upd.id){upd.id=newId();upd.at=Date.now();events.push(upd);$('quick').value='';catOver=null;justAdded=upd.id}else events=events.map(x=>x.id===upd.id?upd:x);
   save();$('dlg').close();sel=d;render();updatePreview()});
-$('e-del').addEventListener('click',()=>{const e=editing;events=events.filter(x=>x.id!==e.id);save();lastDel={ev:e,restore:true};$('dlg').close();render();toast('„'+e.t+'“ gelöscht',true)});
+$('e-del').addEventListener('click',()=>{const e=editing;events=events.filter(x=>x.id!==e.id);tomb(e.id);save();lastDel={ev:e,restore:true};$('dlg').close();render();toast('„'+e.t+'“ gelöscht',true)});
 $('undo').addEventListener('click',()=>{if(!lastDel)return;
-  if(lastDel.restore)events.push(lastDel.ev);else events=events.filter(x=>x.id!==lastDel.ev.id);
+  if(lastDel.restore){dels=dels.filter(d=>d.id!==lastDel.ev.id);events.push(touch({...lastDel.ev}))}else{events=events.filter(x=>x.id!==lastDel.ev.id);tomb(lastDel.ev.id)}
   save();lastDel=null;$('toast').classList.remove('on');render()});
 function toast(msg,undo,added){$('tm').textContent=msg;$('undo').hidden=!undo;$('toast').classList.toggle('solo',!undo);
   if(added)lastDel={ev:added,restore:false};
@@ -749,6 +801,7 @@ function openOb(all){
   draftSp=(prof.sp||[]).map(s=>({...s}));if(!draftSp.length&&!all)draftSp=[];spRows();landUI();obShow();document.body.style.overflow='hidden'}
 function obShow(){
   document.querySelectorAll('.ob .st').forEach(s=>s.hidden=obAll?s.dataset.s==='0':+s.dataset.s!==obStep);
+  syncUI();
   $('o-dots').innerHTML=obAll?'':[0,1,2,3].map(i=>`<i class="${i===obStep?'on':''}"></i>`).join('');
   $('o-skip').hidden=obAll||obStep===0;$('o-skip').textContent='Überspringen';
   $('o-next').textContent=obAll?'Fertig':obStep===0?'Los geht’s':obStep===3?'Fertig':'Weiter';
@@ -758,7 +811,7 @@ function obShow(){
 function obSave(){
   prof.name=$('o-name').value.trim();prof.bday=$('o-bday').value;prof.land=$('o-land').value;prof.bl=$('o-bl').value;prof.extra=$('o-extra').checked;
   prof.sp=draftSp.filter(s=>s.d).map(s=>({id:s.id||newId(),t:s.t.trim(),d:s.d,k:s.k||'geb'}));prof.done=true;
-  for(const k in hCache)delete hCache[k];ls.set(LP,prof);
+  prof.u=Date.now();for(const k in hCache)delete hCache[k];ls.set(LP,prof);queueSync();
 }
 function obClose(){$('ob').hidden=true;document.body.style.overflow='';render()}
 $('o-next').addEventListener('click',()=>{
@@ -766,6 +819,88 @@ $('o-next').addEventListener('click',()=>{
   obStep++;obShow()});
 $('o-skip').addEventListener('click',()=>{if(obAll){obClose();return}obStep++;if(obStep>3){obSave();obClose()}else obShow()});
 $('settings').addEventListener('click',()=>openOb(true));
+
+
+// ---------- Abgleich zwischen Geräten (privates GitHub-Repository) ----------
+let syc=ls.get('day.sync',null),syncing=false,again=false,syT=null,lastOk=ls.get('day.synced',0),syErr='';
+const FILE='day.json';
+const enc=str=>{const b=new TextEncoder().encode(str);let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(s)};
+const dec=b64=>new TextDecoder().decode(Uint8Array.from(atob(b64.replace(/\s/g,'')),c=>c.charCodeAt(0)));
+const b64u=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const ub64u=s=>decodeURIComponent(escape(atob(s.replace(/-/g,'+').replace(/_/g,'/'))));
+function api(path,opt={}){return fetch('https://api.github.com/repos/'+syc.repo+path,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+syc.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28',...(opt.body?{'Content-Type':'application/json'}:{})}})}
+function queueSync(){if(!syc)return;clearTimeout(syT);syT=setTimeout(sync,1200)}
+const sig=d=>[...(d.events||[]).map(e=>e.id+':'+(e.u||e.at||0)),...(d.dels||[]).map(x=>'-'+x.id+':'+x.u)].sort().join('|')+'#'+((d.profile&&d.profile.u)||0);
+function merge(a,b){
+  const best=new Map();
+  const put=(x,del)=>{const u=x.u||x.at||0,o=best.get(x.id);if(!o||u>o.u||(u===o.u&&del&&!o.del))best.set(x.id,{u,del,x})};
+  [a,b].forEach(d=>{(d.events||[]).forEach(e=>e&&e.id&&put(e,false));(d.dels||[]).forEach(x=>x&&x.id&&put(x,true))});
+  const old=Date.now()-1000*60*60*24*120,ev=[],dl=[];
+  best.forEach(v=>{if(v.del){if(v.u>old)dl.push({id:v.x.id,u:v.u})}else ev.push(v.x)});
+  const pa=a.profile,pb=b.profile,profile=!pa?pb:!pb?pa:((pb.u||0)>(pa.u||0)?pb:pa);
+  return{v:1,events:ev,dels:dl,profile:profile||null};
+}
+async function sync(retry){
+  if(!syc)return;if(syncing){again=true;return}
+  if(!navigator.onLine){syErr='offline';syncUI();return}
+  syncing=true;syErr='';syncUI();
+  try{
+    const r=await api('/contents/'+FILE);let remote={events:[],dels:[],profile:null},sha;
+    if(r.status===200){const j=await r.json();sha=j.sha;try{remote=JSON.parse(dec(j.content))}catch(e){}}
+    else if(r.status!==404)throw r.status;
+    const local={events,dels,profile:prof.done||prof.u?prof:null};
+    const m=merge(local,remote);
+    if(sig(m)!==sig(local)){
+      events=m.events;dels=m.dels;
+      if(m.profile&&m.profile!==prof){prof=Object.assign({name:'',bday:'',sp:[],land:'DE',bl:'',extra:true,done:false},m.profile);for(const k in hCache)delete hCache[k];ls.set(LP,prof)}
+      ls.set(LS,events);ls.set('day.dels',dels);
+      if($('ob').hidden||obAll)render();
+      if(!$('ob').hidden&&!obAll&&prof.done)obClose();
+    }
+    if(sig(m)!==sig(remote)||r.status===404){
+      const w=await api('/contents/'+FILE,{method:'PUT',body:JSON.stringify({message:'Day: Termine abgeglichen',content:enc(JSON.stringify(m)),...(sha?{sha}:{})})});
+      if(w.status===409||w.status===422){if(!retry){syncing=false;return sync(true)}throw w.status}
+      if(!w.ok)throw w.status;
+    }
+    lastOk=Date.now();ls.set('day.synced',lastOk);
+  }catch(e){syErr=e===401?'auth':e===404||e===403?'repo':typeof e==='number'?'http':'net'}
+  syncing=false;syncUI();
+  if(again){again=false;setTimeout(sync,300)}
+}
+const ERR={offline:'Offline – Day gleicht ab, sobald du wieder online bist.',auth:'Der Zugangsschlüssel ist ungültig oder abgelaufen.',repo:'Kein Zugriff auf das Repository. Prüfe Name und Berechtigung „Contents: Read and write“.',http:'GitHub hat einen Fehler gemeldet. Versuch es gleich nochmal.',net:'Keine Verbindung zu GitHub.'};
+function syncUI(){
+  const dot=$('sdot');dot.hidden=!syc;dot.classList.toggle('busy',syncing);dot.classList.toggle('err',!!syErr&&syErr!=='offline');
+  $('sy-on').hidden=!syc;$('sy-offbox').hidden=!!syc;if(!syc)return;
+  const t=lastOk?new Date(lastOk):null;
+  $('sy-txt').textContent=syncing?'Gleiche ab …':syErr?ERR[syErr]:t?`Verbunden mit ${syc.repo} · abgeglichen ${dayLabel(key(t))==='Heute'?'um':dayLabel(key(t))} ${hm(t.getHours()*60+t.getMinutes())}`:`Verbunden mit ${syc.repo}`;
+  $('sy-stat').classList.toggle('err',!!syErr&&syErr!=='offline');
+}
+async function connect(repo,token,quiet){
+  repo=repo.trim().replace(/^https?:\/\/github\.com\//,'').replace(/\.git$/,'').replace(/\/$/,'');token=token.trim();
+  if(!/^[\w.-]+\/[\w.-]+$/.test(repo)||!token){toast('Bitte Repository (name/repo) und Schlüssel eintragen.');return false}
+  try{const r=await fetch('https://api.github.com/repos/'+repo,{cache:'no-store',headers:{Authorization:'Bearer '+token,Accept:'application/vnd.github+json'}});
+    if(r.status===401){toast('Der Zugangsschlüssel stimmt nicht.');return false}
+    if(!r.ok){toast('Repository nicht gefunden oder kein Zugriff.');return false}
+    const j=await r.json();if(!j.private){toast('Das Repository ist öffentlich. Nimm bitte ein privates – sonst könnte jeder deine Termine sehen.');return false}
+  }catch(e){toast('Keine Verbindung zu GitHub.');return false}
+  syc={repo,token};ls.set('day.sync',syc);lastOk=0;syncUI();await sync();
+  if(!syErr&&!quiet){toast('Verbunden – deine Termine sind jetzt auf allen Geräten.');if(!$('ob').hidden&&obAll){if(prof.done)obClose();else{obAll=false;obStep=0;$('ob').classList.remove('all');obShow()}}}
+  return true;
+}
+function parseCode(v){const m=String(v).match(/DAY1\.([\w-]+)/);if(!m)return null;try{const o=JSON.parse(ub64u(m[1]));return o.r&&o.t?o:null}catch(e){return null}}
+function readHash(){const c=parseCode(location.hash);if(!c)return false;history.replaceState(null,'',location.pathname+location.search);
+  connect(c.r,c.t).then(ok=>{if(ok&&!prof.done)setTimeout(()=>{if(!prof.done)openOb(false)},1500)});return true}
+$('sy-join').addEventListener('click',()=>{const c=parseCode($('sy-code').value);if(!c){toast('Das ist kein gültiger Day-Link.');return}connect(c.r,c.t).then(ok=>ok&&($('sy-code').value=''))});
+$('sy-setup').addEventListener('click',()=>connect($('sy-repo').value,$('sy-token').value).then(ok=>ok&&($('sy-token').value='')));
+$('sy-now').addEventListener('click',()=>sync());
+$('sy-off').addEventListener('click',()=>{syc=null;try{localStorage.removeItem('day.sync')}catch(e){}syncUI();toast('Getrennt. Deine Termine bleiben auf diesem Gerät.')});
+$('sy-link').addEventListener('click',async()=>{const link=location.origin+location.pathname+'#'+'DAY1.'+b64u(JSON.stringify({r:syc.repo,t:syc.token}));
+  try{await navigator.clipboard.writeText(link);toast('Link kopiert – öffne ihn auf deinem anderen Gerät.')}catch(e){const o=$('sy-out');o.hidden=false;o.value=link;o.focus();o.select();toast('Link markiert – jetzt kopieren.')}});
+$('brand').addEventListener('click',()=>{if(syc){openOb(true);setTimeout(()=>$('o-sync').scrollIntoView({block:'start'}),50)}});
+$('o-have').addEventListener('click',()=>{openOb(true);setTimeout(()=>{$('o-sync').scrollIntoView({block:'start'});$('sy-code').focus()},50)});
+addEventListener('online',()=>sync());
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+setInterval(()=>{if(!document.hidden)sync()},45000);
 
 // ---------- Bedienung ----------
 document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)setView(b.dataset.v)});
@@ -819,7 +954,9 @@ setInterval(()=>{if(!$('dlg').open&&document.activeElement!==$('quick')&&$('ob')
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('ob').hidden)render()});
 
 updatePreview();render();
-if(!prof.done)openOb(false);
+const joined=readHash();
+if(!prof.done&&!joined)openOb(false);
+sync();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
