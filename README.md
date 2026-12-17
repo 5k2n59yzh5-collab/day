@@ -1,4 +1,4 @@
-# Tagesring
+# Day
 
 Ein persönlicher Kalender: dein Tag als 24-Stunden-Ring, Termine in normaler Sprache eintragen.
 
